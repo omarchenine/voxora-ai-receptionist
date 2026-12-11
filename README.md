@@ -542,3 +542,6 @@ business's configured timezone.
   deterministic booking engine. The LiveKit/TTS/STT layers are wrapped behind the existing
   `app/voice` interfaces, keeping the door open for telephony without a rewrite.
 # voxora-ai-receptionist
+# voxora-ai-receptionist
+# voxora-ai-receptionist
+# voxora-ai-receptionist

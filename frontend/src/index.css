@@ -1,0 +1,78 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  :root {
+    /* VOXORA premium dark theme: deep navy with blue/violet accents */
+    --background: 222 47% 7%;
+    --foreground: 213 31% 96%;
+
+    --card: 222 40% 10%;
+    --card-foreground: 213 31% 96%;
+
+    --popover: 222 44% 9%;
+    --popover-foreground: 213 31% 96%;
+
+    --primary: 243 75% 62%;
+    --primary-foreground: 0 0% 100%;
+
+    --secondary: 222 30% 16%;
+    --secondary-foreground: 213 31% 96%;
+
+    --muted: 222 28% 15%;
+    --muted-foreground: 215 20% 65%;
+
+    --accent: 258 70% 62%;
+    --accent-foreground: 0 0% 100%;
+
+    --destructive: 0 72% 51%;
+    --destructive-foreground: 0 0% 100%;
+
+    --border: 222 26% 20%;
+    --input: 222 26% 20%;
+    --ring: 243 75% 62%;
+
+    --radius: 0.75rem;
+  }
+}
+
+@layer base {
+  * {
+    @apply border-border;
+  }
+
+  html {
+    color-scheme: dark;
+  }
+
+  body {
+    @apply bg-background text-foreground antialiased;
+    font-feature-settings: "rlig" 1, "calt" 1;
+    font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto,
+      "Helvetica Neue", Arial, sans-serif;
+  }
+
+  ::selection {
+    @apply bg-primary/30;
+  }
+}
+
+@layer utilities {
+  .voxora-gradient {
+    background-image: radial-gradient(
+        60rem 60rem at 15% -10%,
+        hsl(243 75% 62% / 0.18),
+        transparent 60%
+      ),
+      radial-gradient(50rem 50rem at 100% 0%, hsl(258 70% 62% / 0.14), transparent 55%);
+  }
+
+  .scrollbar-thin::-webkit-scrollbar {
+    width: 8px;
+    height: 8px;
+  }
+  .scrollbar-thin::-webkit-scrollbar-thumb {
+    @apply rounded-full bg-border;
+  }
+}

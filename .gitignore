@@ -1,0 +1,39 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+venv/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+*.log
+
+# Env
+.env
+.env.local
+!.env.example
+
+# Node
+node_modules/
+frontend/dist/
+dist/
+.vite/
+
+# OS / editors
+.DS_Store
+.idea/
+.vscode/
+*.swp
+
+# Local data
+data/
+*.sqlite3
+
+# Audio (never commit raw voice recordings)
+*.wav
+*.mp3
+*.webm
+
+# Local speech models (download separately — see README)
+backend/models/

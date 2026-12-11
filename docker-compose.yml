@@ -1,0 +1,49 @@
+services:
+  db:
+    image: postgres:16-alpine
+    container_name: voxora-db
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:-voxora}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-voxora}
+      POSTGRES_DB: ${POSTGRES_DB:-voxora}
+    ports:
+      - "${POSTGRES_PORT:-5432}:5432"
+    volumes:
+      - voxora_pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-voxora} -d ${POSTGRES_DB:-voxora}"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  redis:
+    image: redis:7-alpine
+    container_name: voxora-redis
+    restart: unless-stopped
+    ports:
+      - "6379:6379"
+    volumes:
+      - voxora_redisdata:/data
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  # Real-time voice transport (WebRTC) for the browser voice agent.
+  # `--dev` runs a single-node local server that accepts the well-known
+  # devkey/secret pair, which the backend uses by default in development.
+  livekit:
+    image: livekit/livekit-server:v1.9.7
+    container_name: voxora-livekit
+    restart: unless-stopped
+    command: --dev --bind 0.0.0.0
+    ports:
+      - "7880:7880"
+      - "7881:7881"
+      - "7882:7882/udp"
+
+volumes:
+  voxora_pgdata:
+  voxora_redisdata:
