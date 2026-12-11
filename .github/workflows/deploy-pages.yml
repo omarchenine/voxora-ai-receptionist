@@ -1,0 +1,72 @@
+name: Deploy frontend to GitHub Pages
+
+# Builds the Vite frontend and publishes the static bundle to GitHub Pages.
+# The backend (FastAPI, Postgres, LiveKit) is not part of this deploy — the
+# built site calls it over HTTP, so VITE_API_URL must point at a public backend.
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "frontend/**"
+      - ".github/workflows/deploy-pages.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+# Never let two deployments race; keep the newest.
+concurrency:
+  group: pages
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: frontend
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Build
+        env:
+          # Project sites live under /<repo>/. Override with the repository
+          # variable VITE_BASE (set it to "/" for a custom domain).
+          VITE_BASE: ${{ vars.VITE_BASE || format('/{0}/', github.event.repository.name) }}
+          # Public backend origin, e.g. https://api.example.com. Blank falls
+          # back to a same-origin "/api/v1" (only works behind a proxy).
+          VITE_API_URL: ${{ vars.VITE_API_URL }}
+        run: npm run build
+
+      - name: Add SPA fallback
+        # GitHub Pages serves 404.html for unknown paths; the app then routes
+        # client-side, so deep links like /app/calendar still load.
+        run: cp dist/index.html dist/404.html
+
+      - uses: actions/configure-pages@v5
+
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: frontend/dist
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4

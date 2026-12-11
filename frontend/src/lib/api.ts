@@ -50,8 +50,17 @@ import type {
   VoiceToken,
 } from "@/types"
 
+/**
+ * Absolute origin of the backend, set at build time via ``VITE_API_URL``.
+ *
+ * Left unset in development so the Vite dev proxy forwards ``/api`` to the local
+ * backend. A static deployment (GitHub Pages) has no backend on its own origin,
+ * so the workflow sets this to the public API URL.
+ */
+const API_ORIGIN = (import.meta.env.VITE_API_URL ?? "").replace(/\/+$/, "")
+
 export const api = axios.create({
-  baseURL: "/api/v1",
+  baseURL: API_ORIGIN ? `${API_ORIGIN}/api/v1` : "/api/v1",
   headers: { "Content-Type": "application/json" },
 })
 
@@ -72,8 +81,11 @@ api.interceptors.response.use(
   (error: AxiosError) => {
     if (error.response?.status === 401) {
       storage.clear()
-      if (!window.location.pathname.startsWith("/login")) {
-        window.location.assign("/login")
+      // BASE_URL keeps the redirect correct when the app is served from a
+      // sub-path (GitHub Pages project site) instead of the domain root.
+      const loginPath = `${import.meta.env.BASE_URL}login`
+      if (!window.location.pathname.startsWith(loginPath)) {
+        window.location.assign(loginPath)
       }
     }
     return Promise.reject(error)
@@ -399,12 +411,19 @@ export const publicApi = {
 /**
  * WebSocket URL for the browser-voice channel.
  *
- * Derived from the page origin so it works through the Vite dev proxy and in
- * production without hard-coded hosts.
+ * Uses the configured backend origin when one is set (static deployments), and
+ * otherwise the page origin so it works through the Vite dev proxy and any
+ * same-origin host without hard-coded values.
  */
 export function voiceSocketUrl(slug: string): string {
+  const path = `/api/v1/public/businesses/${slug}/voice`
+  if (API_ORIGIN) {
+    const origin = new URL(API_ORIGIN)
+    const protocol = origin.protocol === "https:" ? "wss:" : "ws:"
+    return `${protocol}//${origin.host}${path}`
+  }
   const protocol = window.location.protocol === "https:" ? "wss:" : "ws:"
-  return `${protocol}//${window.location.host}/api/v1/public/businesses/${slug}/voice`
+  return `${protocol}//${window.location.host}${path}`
 }
 
 export const knowledgeApi = {
