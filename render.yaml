@@ -1,0 +1,20 @@
+# render.yaml — Render deployment config
+# This config forces Render to use the Docker builder (not the Python builder).
+# It uses the Dockerfile in ./backend/ to build your API service.
+
+services:
+  - type: web
+    name: voxora-api
+    env: docker           # <--- Critical: tells Render to use Docker, not Python builder
+    plan: free
+    dockerfile: backend/Dockerfile  # <--- Path to your Dockerfile relative to repo root
+    autoDeploy: true
+
+    env:
+      # Render will inject these at runtime; keep aliases in sync with config.py
+      DATABASE_URL: ${DATABASE_URL}
+      REDIS_URL: ${REDIS_URL}
+      LIVEKIT_URL: ${LIVEKIT_URL}
+
+    # Optional: expose the port Render assigns (your Dockerfile already reads $PORT)
+    # The Dockerfile CMD uses: uvicorn ... --port ${PORT:-8000}

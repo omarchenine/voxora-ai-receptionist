@@ -111,7 +111,10 @@ class Settings(BaseSettings):
     # while ``telephony_enabled`` is true.
     telephony_shared_secret: str | None = None
     # LiveKit SIP credentials (only used when ``telephony_provider == "livekit"``).
-    livekit_url: str | None = None
+    # Render injects these at runtime; fall back to local dev defaults
+    database_url: str | None = Field(default="postgresql+psycopg://voxora:voxora@localhost:5432/voxora", alias="DATABASE_URL")
+    redis_url: str | None = Field(default="redis://localhost:6379/0", alias="REDIS_URL")
+    livekit_url: str | None = Field(default=None, alias="LIVEKIT_URL")
     livekit_api_key: str | None = None
     livekit_api_secret: str | None = None
 

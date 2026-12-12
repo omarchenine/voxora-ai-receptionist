@@ -44,6 +44,35 @@ services:
       - "7881:7881"
       - "7882:7882/udp"
 
+  api:
+    build:
+      context: .
+      dockerfile: backend/Dockerfile
+    container_name: voxora-api
+    restart: unless-stopped
+    depends_on:
+      db:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    environment:
+      DATABASE_URL: postgresql+psycopg://${POSTGRES_USER:-voxora}:${POSTGRES_PASSWORD:-voxora}@db:5432/${POSTGRES_DB:-voxora}
+      REDIS_URL: redis://redis:6379/0
+      LIVEKIT_URL: http://livekit:7880
+    volumes:
+      - ./backend/models:/app/models
+
+  web:
+    image: nginx:alpine
+    container_name: voxora-web
+    restart: unless-stopped
+    ports:
+      - "80:80"
+    volumes:
+      - ./nginx.conf:/etc/nginx/conf.d/default.conf:ro
+    depends_on:
+      - api
+
 volumes:
   voxora_pgdata:
   voxora_redisdata:

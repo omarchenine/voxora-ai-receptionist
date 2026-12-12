@@ -1,0 +1,3 @@
+# Root requirements.txt — delegates to backend/requirements.txt
+# This file is used by Render's Python builder if Docker is not selected.
+# For Docker deployments, the backend/Dockerfile uses backend/requirements.txt directly.
